@@ -1,6 +1,10 @@
 pipeline {
     agent any
 
+    tools {
+        sonarQube 'SonarScanner'
+    }
+
     stages {
 
         stage('Checkout Source Code') {
@@ -24,6 +28,19 @@ pipeline {
         stage('Security Scan') {
             steps {
                 bat 'npm audit || exit /b 0'
+            }
+        }
+
+        stage('SonarCloud Analysis') {
+            steps {
+                withSonarQubeEnv('SonarCloud') {
+                    bat '''
+                    sonar-scanner ^
+                    -Dsonar.projectKey=Nonyed_8.2CDevSecOps ^
+                    -Dsonar.organization=Nonyed ^
+                    -Dsonar.host.url=https://sonarcloud.io
+                    '''
+                }
             }
         }
     }
